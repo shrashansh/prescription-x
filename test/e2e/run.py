@@ -105,6 +105,7 @@ with sync_playwright() as p:
     g.get_by_role("button",name="Next patient").first.click(); g.get_by_role("button",name="paste a conversation").click(); g.locator("textarea").fill("Patient: FAILNOW pet dard hai"); g.get_by_role("button",name="Write the prescription").click()
     expect(g.locator(".problem")).to_be_visible(timeout=15000); ok("a failed call keeps the words", "pet dard" in g.locator(".words").inner_text()); g.screenshot(path=S+"8-problem.png")
     r=c.request.post(U+"/api/note", data={"transcript":"hello there doctor"}); ok("calls from outside the page are refused", r.status==403)
+    g.goto(U); g.get_by_role("link",name="Assumptions").click(); expect(g.get_by_role("heading",name="Who it is for")).to_be_visible(); ok("assumptions have their own tab", True)
     g.goto(U+"/tests"); g.get_by_role("button",name="Run all of them").click(); expect(g.locator(".score")).to_contain_text("checks passed", timeout=40000); g.screenshot(path=S+"9-tests.png")
     # live words over the socket, answered the way the speech service documents it
     import json, urllib.request

@@ -85,5 +85,6 @@ Next.js, React and TypeScript. OpenAI reads the conversation and old papers, and
 
 ## More
 
+- Assumptions: open `/assumptions` in the app
 - [How it works](docs/how-it-works.md): the steps, the checks and where the code is
 - [Design decisions](docs/decisions.md): what was chosen, and why

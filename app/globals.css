@@ -41,7 +41,7 @@ button.hole:hover, .med-line:hover .hole { background: var(--hole-2); }
 
 .app { display: grid; grid-template-columns: minmax(320px, 35fr) 65fr; height: 100dvh; }
 .copy { background: var(--panel); color: var(--on); display: flex; flex-direction: column; min-height: 0; }
-.brand { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 28px 0; }
+.brand { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 28px 0; }
 .brand h1 { font-size: 23px; font-weight: 700; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
 .brand nav { display: flex; gap: 14px; align-items: center; font-size: 16px; }
 .brand a { color: var(--on); text-decoration: none; padding: 9px 0; white-space: nowrap; }
@@ -222,6 +222,10 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
 .exam-head .slab { width: auto; margin: 22px 0 0; }
 .exam-head .score { font-size: 21px; font-weight: 600; color: var(--on); min-height: 62px; padding: 16px 0; }
 .exam main { padding: 0 40px 60px; }
+.assume { display: grid; grid-template-columns: 240px minmax(0, 66ch); gap: 8px 32px; padding: 26px 0; }
+.assume + .assume { border-top: 1px solid var(--line); }
+.assume h2 { font-size: 21px; font-weight: 650; line-height: 1.3; }
+.assume li + li { margin-top: 12px; }
 .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .case h2 { font-size: 21px; font-weight: 650; line-height: 1.25; }
 .case pre { white-space: pre-wrap; font: inherit; margin: 10px 0; color: var(--mute); }
@@ -229,7 +233,7 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
 .case li b { color: #12734a; }
 .miss, .case .miss b { color: var(--stop); }
 
-@media (max-width: 1080px) { :root { --margin: 104px; } .pad { padding-left: 26px; padding-right: 26px; } .sheet-foot { padding-left: 26px; } .med-line { grid-template-columns: minmax(0, 1fr) 108px 100px; } .brand { flex-wrap: wrap; } }
+@media (max-width: 1080px) { :root { --margin: 104px; } .pad { padding-left: 26px; padding-right: 26px; } .sheet-foot { padding-left: 26px; } .med-line { grid-template-columns: minmax(0, 1fr) 108px 100px; } }
 @media (max-width: 800px) {
   .app { display: block; height: auto; }
   .app-idle { display: flex; flex-direction: column; min-height: 100dvh; }
@@ -237,7 +241,7 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
   .app-idle .sheet-col { margin: 0; background: none; border-radius: 0; }
   .app-idle .pad { display: none; }
   .problem-idle { background: #fff; padding: 14px 20px; }
-  .brand { padding: 16px 20px 0; flex-wrap: nowrap; }
+  .brand { padding: 16px 20px 0; gap: 4px 12px; }
   .brand h1 { font-size: 20px; }
   .brand nav { font-size: 15px; gap: 8px; }
   .days button { padding: 9px 6px; }
@@ -265,6 +269,7 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
   .say .pen { font-size: 17px; }
   .print { width: 100%; min-height: 52px; flex-direction: row; justify-content: space-between; }
   .exam-head, .exam main { padding-left: 20px; padding-right: 20px; }
+  .assume { grid-template-columns: minmax(0, 1fr); }
   .case { grid-template-columns: minmax(0, 1fr); }
 }
 

@@ -324,6 +324,7 @@ export function Visit() {
                 <button aria-pressed={!!sample} onClick={() => setSample(sampleProfile())}>Day 30</button>
               </div>
               <Link href="/tests">Test sheet</Link>
+              <Link href="/assumptions">Assumptions</Link>
             </nav>
           </header>
 
