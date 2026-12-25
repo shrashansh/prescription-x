@@ -288,6 +288,11 @@ saltByKey.set("amoxycillin", "Amoxicillin");
 saltByKey.set("thyroxine", "Levothyroxine");
 
 /** Exact match only. A near miss is never silently accepted. */
+/** Most strengths are in mg. Thyroid tablets and B12 are in micrograms, and vitamin D is in units. */
+export const strengthUnit = (name: string) => {
+  const salts = findMedicine(name)?.salts.join("+");
+  return salts === "Levothyroxine" || salts === "Mecobalamin" ? "mcg" : salts === "Vitamin D3" ? "IU" : "mg";
+};
 export function findMedicine(name: string): Medicine | null {
   const full = clean(name);
   const s = stem(name);

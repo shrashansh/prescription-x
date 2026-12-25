@@ -1,4 +1,4 @@
-import { allergyTargets, clean, distance, findMedicine, groupsOf, MEDICINES, nearestMedicine } from "./medicines";
+import { allergyTargets, clean, distance, findMedicine, groupsOf, MEDICINES, nearestMedicine, strengthUnit } from "./medicines";
 import { KINDS, plausible, readingAgrees, READINGS, spokenBp, tidyReading, unitOf, type Reading, type ReadingKind } from "./readings";
 import { frequencyAgrees, isNumberWord, normaliseFrequency, numberAgrees, numbersIn, type Agreement } from "./numbers";
 
@@ -180,6 +180,9 @@ export function buildNote(raw: RawNote, source: string, src: Src): Note {
   lines("history", raw.history);
   lines("exam", raw.exam);
   lines("diagnosis", raw.diagnosis);
+  // "Fever for three days" is what the patient came with. Repeating it does not make it the diagnosis.
+  const came = new Set(note.sections.complaints.map((l) => clean(l.text)));
+  note.sections.diagnosis = note.sections.diagnosis.filter((l) => !came.has(clean(l.text)));
   lines("tests", raw.tests);
   lines("advice", raw.advice);
   // "CBC karwa lo" is a test. It must not print a second time as advice. Advice that says more, "bring the report", stays.
@@ -213,7 +216,7 @@ export function buildNote(raw: RawNote, source: string, src: Src): Note {
     const other = named.some((x) => x.salts.join() === known!.salts.join()) ? [] : named.map((x) => x.brand);
     const med: Med = {
       id: idOf("med", medKey(name)), name, src, quote: m.quote, status: m.status,
-      strength: field(m.strength, m.strength_quote, numberAgrees),
+      strength: field(withUnit(name, m.strength, m.strength_quote), m.strength_quote, numberAgrees),
       frequency: field(freq, m.frequency_quote, frequencyAgrees),
       duration: field(m.duration, m.duration_quote, numberAgrees),
       timing: field(m.timing, m.timing_quote),
@@ -265,6 +268,10 @@ const EVERYDAY = new Set(["pause", "candid", "digene"]);
 const sentenceWith = (source: string, word: string) => source.split(/[\n.?!।]+/).find((s) => ` ${clean(s)} `.includes(` ${word} `))?.trim() ?? "";
 
 const strip = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+
+/** "Thyronorm 50" is micrograms. When no unit was said, "mg" is only the model's habit, so the medicine's own unit is used. */
+const withUnit = (name: string, v: string | null, quote: string | null) =>
+  v && !/\d\s*mg\b|\bmilli/i.test(quote ?? "") ? v.replace(/^(\s*\d+(?:\.\d+)?)\s*mg\s*$/i, `$1 ${strengthUnit(name)}`) : v;
 
 /** Keeps the strength out of the name, so that it can be checked and left blank on its own. */
 function tidyName(n: string) {
@@ -386,6 +393,18 @@ export function blanksIn(note: Note): Blank[] {
   return out;
 }
 
+/** A strength this brand is not listed in, such as Dolo 600. Speech may have lost or joined a number. Returns the listed ones. */
+export function oddStrength(m: Med): string[] | null {
+  const listed = findMedicine(m.name)?.strengths ?? [];
+  const v = m.strength?.v ?? "";
+  if (!listed.length || /\bml\b/i.test(v)) return null;
+  const grams = /\d\s*(g|gm|grams?)\b/i.test(v);
+  const said = [...v.matchAll(/\d+(?:\.\d+)?/g)].map((x) => +x[0] * (grams || /\d\s*k\b/i.test(v) ? 1000 : 1));
+  if (!said.length) return null;
+  const real = listed.flatMap((s) => [...s.matchAll(/\d+(?:\.\d+)?/g)].map((x) => +x[0]));
+  return [...said, said.reduce((a, b) => a + b, 0)].some((n) => real.includes(n)) ? null : listed;
+}
+
 export type Check = { key: string; level: "stop" | "look"; title: string; detail: string; meds: string[] };
 
 /** Plain code, no model. States what the medicines contain and never proposes a drug or a dose. */
@@ -415,6 +434,14 @@ export function checksFor(note: Note): Check[] {
   for (const { m } of active)
     if (m.maybe?.length && m.status === "new")
       push({ key: `which/${m.id}`, level: "stop", meds: [m.id], title: `${[m.name, ...m.maybe].join(" or ")}?`, detail: `What was heard fits ${m.maybe.length > 1 ? "more than one" : "both"}: “${m.quote}”.` });
+
+  // A misheard strength holds the print. One the doctor wrote is only pointed out.
+  for (const { m } of active) {
+    const listed = m.status === "new" ? oddStrength(m) : null;
+    if (listed)
+      push({ key: `strength/${m.id}/${m.strength!.v}`, level: m.strength!.src === "heard" ? "stop" : "look", meds: [m.id], title: `${m.name} ${m.strength!.v}?`,
+        detail: `Our list has ${m.name} as ${listed.join(", ")}.${m.strength!.quote ? ` Heard: “${m.strength!.quote}”.` : ""}` });
+  }
 
   for (let i = 0; i < active.length; i++)
     for (let j = i + 1; j < active.length; j++) {
@@ -483,7 +510,7 @@ export function parseTypedMedicine(text: string): Med | null {
   if (!clean(bare)) return null;
   const unit = dur && (/w|haft/i.test(dur[2]) ? "week" : /m/i.test(dur[2]) ? "month" : "day");
   return doctorMed(findMedicine(bare)?.brand ?? bare.replace(/^./, (c) => c.toUpperCase()), {
-    strength: strength ? `${strength[1]} ${strength[2]?.toLowerCase() ?? "mg"}` : undefined,
+    strength: strength ? `${strength[1]} ${strength[2]?.toLowerCase() ?? strengthUnit(bare)}` : undefined,
     frequency: pat ? normaliseFrequency(pat[0]) : undefined,
     duration: dur ? `${long} ${unit}${long === 1 ? "" : "s"}` : undefined,
     timing: timing?.[0]?.toLowerCase().replace("khali pet", "empty stomach").replace("khane ke baad", "after food").replace("khane se pehle", "before food"),

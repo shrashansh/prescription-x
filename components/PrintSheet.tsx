@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { findMedicine } from "@/lib/medicines";
 import { readingText, type Line, type Med, type Note } from "@/lib/note";
 import { KINDS } from "@/lib/readings";
@@ -8,6 +9,9 @@ const Rule = ({ wide }: { wide?: boolean }) => <span className={wide ? "p-rule w
 
 /** What the patient carries away. A gap prints as a dotted rule, so a pen can still finish it. */
 export function PrintSheet({ note, profile, patient }: { note: Note; profile: Profile; patient: Patient }) {
+  // The page is built once and opened on later days, so the date is only written in the doctor's own browser.
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
   const h = profile.head;
   const s = note.sections;
   const block = (title: string, lines: Line[]) => lines.length > 0 && <div className="p-block"><h4>{title}</h4>{lines.map((l) => <p key={l.id}>{l.text}</p>)}</div>;
@@ -31,7 +35,7 @@ export function PrintSheet({ note, profile, patient }: { note: Note; profile: Pr
       </header>
       <div className="p-patient">
         <span>Name: {patient.name || <Rule wide />}</span><span>Age/Sex: {patient.age || <Rule />} / {patient.sex || <Rule />}</span>
-        <span>Date: {new Date().toLocaleDateString("en-IN")}</span>
+        <span>Date: {here && new Date().toLocaleDateString("en-IN")}</span>
       </div>
       <p className="p-allergy"><b>Allergy:</b> {note.allergy.status === "not heard" ? <Rule wide /> : note.allergy.items.map((i) => i.text).join(", ")}</p>
       <div className="p-cols">

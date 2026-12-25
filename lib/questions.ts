@@ -1,5 +1,5 @@
-import { findMedicine, nearestMedicine } from "./medicines";
-import { medKey, type Note } from "./note";
+import { findMedicine, nearestMedicine, strengthUnit } from "./medicines";
+import { medKey, oddStrength, type Note } from "./note";
 import type { Profile } from "./profile";
 
 /**
@@ -30,10 +30,11 @@ export function questionsFor(note: Note, profile: Profile, skipped: Set<string>)
     out.push({ id: "allergy", ask: "Any allergy? It was not mentioned.", options: [{ label: "None known", act: { do: "no allergy" } }, { label: "Write it", act: { do: "write allergy" } }] });
   for (const m of fresh) {
     const known = findMedicine(m.name);
-    if (m.strength || !known || known.strengths.length < 2 || known.strengths.length > 4) continue;
+    const odd = !!m.strength && m.strength.src === "heard" && !m.okd?.includes(`strength/${m.id}/${m.strength.v}`) && !!oddStrength(m);
+    if ((m.strength && !odd) || !known || known.strengths.length < (odd ? 1 : 2) || known.strengths.length > 4) continue;
     const usual = profile.usual[medKey(m.name)]?.strength;
-    out.push({ id: `strength/${m.id}`, ask: `${m.name}: which strength?`,
-      options: known.strengths.map((s) => ({ label: `${s} mg`, ...(usual === `${s} mg` ? { note: "your usual" } : {}), act: { do: "strength" as const, med: m.id, v: `${s} mg` } })) });
+    out.push({ id: `strength/${m.id}`, ask: `${m.name}: which strength?`, ...(odd ? { because: m.strength!.quote } : {}),
+      options: known.strengths.map((s) => `${s} ${strengthUnit(m.name)}`).map((v) => ({ label: v, ...(usual === v ? { note: "your usual" } : {}), act: { do: "strength" as const, med: m.id, v } })) });
   }
   for (const a of note.asides)
     if (a.why === "guess" && a.topic === "history")

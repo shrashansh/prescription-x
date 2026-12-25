@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { findMedicine, searchMedicines } from "@/lib/medicines";
+import { findMedicine, searchMedicines, strengthUnit } from "@/lib/medicines";
 import { doctorField, medKey, parseTypedMedicine, type Check, type Med, type Note } from "@/lib/note";
 import { medFromUsual, usuallyFor, type MedSet, type Profile, type Usual } from "@/lib/profile";
 import { Entry, Pick } from "./Lines";
@@ -102,7 +102,7 @@ function MedRow({ m, open, mine, hot, note, profile, blocked, onOpen, onMed, onR
       {open && (
         <div className="under">
           <p className="said">{m.src === "paper" ? "From an old paper. You marked it as still taken." : quotes.length ? <>{m.src === "doctor" ? "Your line" : "Heard"}: “{quotes.join("” … “")}”</> : "You wrote this."}</p>
-          {FIELDS.map((f) => <Choice key={f} label={NAMES[f]} value={m[f]?.v} options={f === "strength" ? (known?.strengths ?? []).map((s) => `${s} mg`) : CHOICES[f]} onPick={(v) => onMed(m.id, { [f]: v ? doctorField(v) : undefined })} />)}
+          {FIELDS.map((f) => <Choice key={f} label={NAMES[f]} value={m[f]?.v} options={f === "strength" ? (known?.strengths ?? []).map((s) => `${s} ${strengthUnit(m.name)}`) : CHOICES[f]} onPick={(v) => onMed(m.id, { [f]: v ? doctorField(v) : undefined })} />)}
           <p className="acts">
             {!isNew && <button className="act" onClick={() => onMed(m.id, { status: m.status === "stop" ? "current" : "stop", settled: true })}>{m.status === "stop" ? "Do not stop it" : "Stop this medicine"}</button>}
             <button className="act bad" onClick={() => { onRemove(m.id); onOpen(null); }}>Strike it off</button>
