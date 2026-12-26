@@ -332,6 +332,7 @@ export function Visit() {
             <nav>
               <Link href="/tests">Test sheet</Link>
               <Link href="/assumptions">Assumptions</Link>
+              <Link href="/architecture">Architecture</Link>
             </nav>
             <div className="days" role="group" aria-label="See it on">
               <span aria-hidden="true">See it on</span>

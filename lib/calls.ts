@@ -4,7 +4,9 @@ import type { Paper } from "./papers";
 
 export async function post<T>(url: string, body: unknown): Promise<T> {
   const form = body instanceof FormData;
-  const r = await fetch(url, { method: "POST", headers: form ? undefined : { "content-type": "application/json" }, body: form ? body : JSON.stringify(body) })
+  const go = () => fetch(url, { method: "POST", headers: form ? undefined : { "content-type": "application/json" }, body: form ? body : JSON.stringify(body) });
+  // Clinic internet drops for a moment. One quiet second try, then say so.
+  const r = await go().catch(() => new Promise((next) => setTimeout(next, 1200)).then(go))
     .catch(() => { throw new Error("No connection. Your work is still here. Check the internet and try again."); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error ?? "The server did not answer properly. Try again.");

@@ -43,7 +43,7 @@ button.hole:hover, .med-line:hover .hole { background: var(--hole-2); }
 .copy { background: var(--panel); color: var(--on); display: flex; flex-direction: column; min-height: 0; }
 .brand { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 22px 28px 0; }
 .brand h1 { font-size: 23px; font-weight: 700; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-.brand nav { display: flex; gap: 14px; align-items: center; font-size: 16px; }
+.brand nav { display: flex; gap: 10px; align-items: center; font-size: 15px; }
 .brand a { color: var(--on); text-decoration: none; padding: 9px 0; white-space: nowrap; }
 .brand a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .days { display: flex; align-items: baseline; flex-basis: 100%; font-size: 16px; white-space: nowrap; color: var(--on-mute); }
@@ -241,6 +241,17 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
 .assume + .assume { border-top: 1px solid var(--line); }
 .assume h2 { font-size: 21px; font-weight: 650; line-height: 1.3; }
 .assume li + li { margin-top: 12px; }
+.block { display: grid; place-items: center; min-height: 52px; padding: 6px 10px; border: 1.5px solid var(--brand); border-radius: 8px; background: #fff; color: var(--brand); font-weight: 600; text-align: center; line-height: 1.2; }
+.block.model { background: var(--brand); color: #fff; }
+.block.doctor { background: var(--panel); border-color: var(--panel); font-weight: 600; color: var(--brand); }
+.flow-key { display: flex; gap: 10px; padding: 26px 0 22px; }
+.flow-key .block { min-height: 0; padding: 3px 12px; font-size: 15px; }
+.flow { padding-bottom: 34px; isolation: isolate; }
+.flow li { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 60ch); gap: 0 36px; align-items: center; }
+.flow-blocks { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.flow li + li { padding-top: 28px; }
+.flow li + li .flow-blocks::before { content: ""; position: absolute; left: 50%; top: -52px; height: 60px; z-index: -1; border-left: 1.5px solid var(--brand); }
+.flow + .assume { border-top: 1px solid var(--line); }
 .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .case h2 { font-size: 21px; font-weight: 650; line-height: 1.25; }
 .case pre { white-space: pre-wrap; font: inherit; margin: 10px 0; color: var(--mute); }
@@ -249,6 +260,20 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
 .miss, .case .miss b { color: var(--stop); }
 
 @media (max-width: 1080px) { :root { --margin: 136px; } .pad { padding-left: 26px; padding-right: 26px; } .reset { right: 50px; } .promise { font-size: 25px; margin-bottom: 16px; } .queue button { grid-template-columns: 44px minmax(0, 1fr) auto; } .token { font-size: 42px; } .queue q { font-size: 19px; } .play { padding: 5px 12px; } .sheet-foot { padding-left: 26px; } .med-line { grid-template-columns: minmax(0, 1fr) 108px 100px; } }
+/* On a laptop the whole list, and the way to use your own, should show without scrolling. */
+@media (max-height: 899px) and (min-width: 801px) {
+  .copy-body { padding-top: 14px; padding-bottom: 8px; }
+  .promise { font-size: 25px; margin-bottom: 12px; }
+  .queue { margin-bottom: 6px; }
+  .queue button { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 8px 0 7px; }
+  .token { font-size: 40px; }
+  .queue q { font-size: 19px; }
+  .queue small { font-size: 15px; margin-top: 1px; }
+  .play { padding: 4px 14px; }
+  .own .act { padding: 4px 0; }
+  .consent { font-size: 14px; margin-bottom: 10px; }
+  .copy-foot .slab { min-height: 52px; }
+}
 @media (max-width: 800px) {
   .app { display: block; height: auto; }
   .app-idle { display: flex; flex-direction: column; min-height: 100dvh; }
@@ -258,7 +283,7 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
   .problem-idle { background: #fff; padding: 14px 20px; }
   .brand { padding: 12px 20px 0; }
   .brand h1 { font-size: 20px; }
-  .brand nav { font-size: 15px; gap: 8px; }
+  .brand nav { flex-basis: 100%; gap: 14px; }
   .days button { padding: 9px 6px; }
   .copy-body { padding: 18px 20px 14px; overflow: visible; }
   .promise { font-size: 27px; margin-bottom: 20px; }
@@ -278,7 +303,7 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
   .words p { font-size: 18px; }
   .sheet-col { margin: 0; padding-top: 0; border-top-width: 10px; border-radius: 0; box-shadow: none; }
   .app-idle .sheet-col { border: 0; }
-  .reset { top: 57px; right: 20px; color: var(--on); }
+  .reset { top: 5px; right: 20px; color: var(--on); }
   .pad { padding: 22px 20px 210px; overflow: visible; }
   .head b { font-size: 24px; }
   .head > span:last-child:not(:first-child) b { font-size: 19px; }
@@ -297,6 +322,9 @@ textarea { flex: 1; min-height: 240px; background: #fff; color: var(--ink); padd
   .print { width: 100%; min-height: 52px; flex-direction: row; justify-content: space-between; }
   .exam-head, .exam main { padding-left: 20px; padding-right: 20px; }
   .assume { grid-template-columns: minmax(0, 1fr); }
+  .flow li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .flow li + li { padding-top: 22px; }
+  .flow li + li .flow-blocks::before { top: -18px; height: 14px; }
   .case { grid-template-columns: minmax(0, 1fr); }
 }
 
