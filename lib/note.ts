@@ -102,6 +102,13 @@ function denied(text: string, quote: string, source: string): boolean {
   });
 }
 
+const REACTION = /\b(rash(es)?|hives|daa?ne|chakatt?e|soo?j\w*|suj\w*|swell\w*|swollen|saans|breath\w*|khujli|itch\w*|reaction|allerg\w*|alerg\w*)\b|रैश|दाने|चकत्त|सूज|सांस|साँस|खुजली|रिएक्शन|एलर्जी/iu;
+/** "Mox li thi toh rash ho gaya": a medicine or its family, and what it did, in the patient's own words. */
+const toldReaction = (l: Pick<Line, "text" | "quote">) => {
+  const t = allergyTargets(`${l.text} ${l.quote}`);
+  return (t.salts.length > 0 || t.groups.length > 0) && REACTION.test(l.quote) && !NEGATIVE.test(l.quote);
+};
+
 /** Every listed medicine named in the words. */
 function namedIn(words: string) {
   const w = clean(words).split(" ");
@@ -245,7 +252,8 @@ export function buildNote(raw: RawNote, source: string, src: Src): Note {
 
   // Safety net that does not depend on the model: an allergy word was said, but the note has no allergy.
   if (note.allergy.status === "not heard") {
-    const hit = source.split(/[\n.?!।]+/).find((s) => /allerg|alergi|एलर्जी|ऐलर्जी|\breaction\b|रिएक्शन/i.test(s));
+    const hit = source.split(/[\n.?!।]+/).find((s) => /allerg|alergi|एलर्जी|ऐलर्जी|\breaction\b|रिएक्शन/i.test(s))
+      ?? source.split(/[\n.?!।]+/).find((s) => { const at = s.search(/\b(rash|daa?ne|hives|chakatt?e)\b|रैश|दाने|चकत्त/iu); return at > 0 && !NEGATIVE.test(s) && namedIn(s.slice(0, at)).length > 0; });
     if (hit) aside("Allergy was mentioned", hit.trim(), "allergy word");
   }
   // The same idea for medicines and blood pressure: said aloud, found by code, missing from the note.
@@ -467,7 +475,7 @@ const CHECKED = ["complaints", "history", "exam", "diagnosis"] as const;
 export function claimsOf(note: Note): { id: string; claim: string; quote: string }[] {
   return [
     ...CHECKED.flatMap((k) => note.sections[k].map((l) => ({ id: l.id, claim: `${k === "diagnosis" ? "diagnosis made by the doctor" : k}: ${l.text}`, quote: l.quote }))),
-    ...note.allergy.items.filter((i) => note.allergy.status === "stated").map((l) => ({ id: l.id, claim: `allergic to: ${l.text}`, quote: l.quote })),
+    ...note.allergy.items.filter((i) => note.allergy.status === "stated").map((l) => ({ id: l.id, claim: `allergic to, or had a reaction to: ${l.text}`, quote: l.quote })),
     ...note.meds.filter((m) => m.status === "new").map((m) => ({ id: m.id, claim: `the doctor is prescribing now: ${m.name}`, quote: m.quote })),
   ];
 }
@@ -475,7 +483,12 @@ export function dropClaims(note: Note, ids: Set<string>): Note {
   const out: Note = structuredClone(note);
   const off = (id: string, text: string, quote: string, topic?: Section) => { if (!ids.has(id)) return true; out.asides.push({ id: `aside:${id}`, text, quote, why: "guess", topic }); return false; };
   for (const k of CHECKED) out.sections[k] = out.sections[k].filter((l) => off(l.id, l.text, l.quote, k));
-  out.allergy.items = out.allergy.items.filter((l) => off(l.id, `Allergy: ${l.text}`, l.quote));
+  // A reaction told in plain words stays, whatever the second reader thinks. Any other allergy it doubts goes to the doctor, not out of sight.
+  out.allergy.items = out.allergy.items.filter((l) => {
+    if (!ids.has(l.id) || toldReaction(l)) return true;
+    out.asides.push({ id: `aside:${l.id}`, text: `Allergy: ${l.text}`, quote: l.quote, why: "allergy word" });
+    return false;
+  });
   if (out.allergy.status === "stated" && !out.allergy.items.length) out.allergy.status = "not heard";
   out.meds = out.meds.filter((m) => m.status !== "new" || off(m.id, m.name, m.quote));
   return out;

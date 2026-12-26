@@ -58,7 +58,7 @@ To see it with some history behind it, press **Day 30**, which loads an invented
 
 The browser test needs Google Chrome and `pip install playwright pillow`. It uses stand-in services on ports 3000 and 4010.
 
-With real keys, open `/tests` to send 22 made-up visits through the language model and see every miss. This costs money.
+With real keys, open `/tests` to send 23 made-up visits through the language model and see every miss. This costs money.
 
 ## Deploy it
 

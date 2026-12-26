@@ -45,6 +45,7 @@ export function Visit() {
   const [printed, setPrinted] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [headOpen, setHeadOpen] = useState(false);
+  const [sure, setSure] = useState(false);
   const [unfolded, setUnfolded] = useState<Section[]>([]);
   const removed = useRef(new Set<string>());
   const seq = useRef({ sent: 0, shown: 0 });
@@ -118,6 +119,16 @@ export function Visit() {
     const lost = await listen.stop();
     if (lost !== null) { const lines = lost.split("\n").filter(Boolean); setWords(lines); finish(lines.join("\n")); }
     else finish(wordsNow.current.join("\n"));
+  };
+
+  /** Back to an empty front page. The letterhead and what was learned from printing stay. */
+  const reset = async () => {
+    if (touched && !sure) { setSure(true); return; }
+    setSure(false);
+    visitNo.current++; // answers still on their way belong to the old visit
+    if (listening) await listen.stop();
+    if (lineState === "recording") await lineRec.current?.stop();
+    clear(); setLineState("idle"); setHeadOpen(false); setSample(null);
   };
 
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -319,30 +330,32 @@ export function Visit() {
           <header className="brand">
             <h1>Prescription X</h1>
             <nav>
-              <div className="days" role="group" aria-label="Whose pad">
-                <button aria-pressed={!sample} onClick={() => setSample(null)}>Day 1</button>
-                <button aria-pressed={!!sample} onClick={() => setSample(sampleProfile())}>Day 30</button>
-              </div>
               <Link href="/tests">Test sheet</Link>
               <Link href="/assumptions">Assumptions</Link>
             </nav>
+            <div className="days" role="group" aria-label="See it on">
+              <span aria-hidden="true">See it on</span>
+              <button aria-pressed={!sample} onClick={() => setSample(null)}>Day 1</button>
+              <button aria-pressed={!!sample} onClick={() => setSample(sampleProfile())}>Day 30</button>
+            </div>
           </header>
 
           <div className="copy-body">
+            {idle && <p className="promise">It writes what was said, and leaves a blank where nothing was.</p>}
             {sample && idle && <p className="aside-note">This is a made-up doctor’s pad after 30 days. It knows their sets and usual doses.</p>}
             {idle && (
               <>
-                <h2>Waiting outside</h2>
+                <h2>Pick a made-up patient to see it work</h2>
                 <ol className="queue">
                   {SAMPLES.map((s, i) => (
                     <li key={s.token}><button onClick={() => play(i)}>
                       <span className="token">{s.token}</span>
                       <span><q>{s.opens}</q><small>{s.title}. {s.note}.</small></span>
+                      <span className="play">Play</span>
                     </button></li>
                   ))}
                 </ol>
-                <p className="fine">These patients are made up. Bring your own: <button className="act" onClick={() => setEditing("")}>paste a conversation</button> or <label className="act file">upload a recording<input type="file" accept="audio/*,video/mp4,video/webm" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} /></label>.</p>
-                <p className="fine desk">At the desk first? <label className="act file">Add their old papers<input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { void addPapers([...(e.target.files ?? [])]); e.target.value = ""; }} /></label></p>
+                <div className="own"><p>Or use your own:</p><button className="act" onClick={() => setEditing("")}>Paste a conversation</button><label className="act file">Upload a recording<input type="file" accept="audio/*,video/mp4,video/webm" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} /></label><label className="act file">Add old papers<input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { void addPapers([...(e.target.files ?? [])]); e.target.value = ""; }} /></label></div>
               </>
             )}
             {ready && touched && (
@@ -386,7 +399,7 @@ export function Visit() {
 
           <footer className="copy-foot">
             {ready && <button className="slab" onClick={() => { begin(); listen.start(); }}><Mic /> <span>Start listening</span></button>}
-            {ready && <p className="fine consent">Tell people before you record. Demo only: use no real patient’s details. The voice goes to ElevenLabs as spoken. The names, phones and IDs it spots are hidden before the words go to OpenAI. Our server stores nothing.</p>}
+            {ready && <p className="fine consent">Use made-up patients only, and tell people before you record. Voice goes to ElevenLabs as spoken. Names, phones and IDs it spots are hidden before the words go to OpenAI. Our server stores nothing.</p>}
             {listening && (
               <button className="slab slab-stop" disabled={listen.mode === "finishing" || listen.mode === "starting"} onClick={stopListening}>
                 <span>{listen.mode === "starting" ? "Opening the microphone" : listen.mode === "finishing" ? "Catching the last words" : "Stop listening"}</span>
@@ -405,6 +418,7 @@ export function Visit() {
           </footer>
         </aside>
 
+        <button className="act reset" onClick={reset} onBlur={() => setSure(false)} disabled={listen.mode === "starting" || listen.mode === "finishing"}>{sure ? "Clear this visit?" : "Reset"}</button>
         <main className="sheet-col">
           <article className="pad" ref={sheet} aria-label="Prescription">
             <button className="head" onClick={() => setHeadOpen(!headOpen)} aria-expanded={headOpen}>
@@ -453,6 +467,7 @@ export function Visit() {
             {repeats.map(({ t, row, date }) => <p key={t.id} className="repeat">Last {row.test}: {row.value} {row.unit}, {when(date)}</p>)}
             {quietRow("advice")}
             {rowFor("followUp", "Come back", { gap: true })}
+            {!started && <p className="sign">Signature</p>}
             {empty.length > 0 && <p className="folded">Nothing heard for {empty.map(([k, t]) => <button key={k} className="act" onClick={() => setUnfolded([...unfolded, k])}>{t.toLowerCase()}</button>)}</p>}
             {started && <p className="key"><span>Black: heard in the room</span> <span className="doctor">Blue: written by you</span> <span className="paper-ink">Green: from old papers</span> <span className="hole">not heard</span></p>}
           </article>

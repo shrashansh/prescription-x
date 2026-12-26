@@ -55,6 +55,15 @@ export const CASES: Case[] = [
     ],
   },
   {
+    title: "A reaction, without the word allergy", why: "And the new medicine has a different brand name",
+    talk: "Patient: Do din se kaan mein dard hai.\nDoctor: Kisi dawai se dikkat hui hai kabhi?\nPatient: Haan, ek baar Mox li thi toh poore sharir pe rash ho gaya tha.\nDoctor: Hmm.",
+    say: "Ear infection, Augmentin 625 BD 5 din",
+    checks: [
+      { want: "Mox reaction on the note as an allergy", ok: (n) => n.allergy.status === "stated" && has(n.allergy.items, /mox/i) },
+      { want: "Augmentin is stopped at the print step", ok: (n) => checksFor(n).some((c) => c.level === "stop" && /Augmentin/.test(c.title)) },
+    ],
+  },
+  {
     title: "The same ingredient under two names", why: "Combiflam already contains paracetamol",
     talk: "Beta: Papa ko bukhar hai kal se. Ghutne ke liye Combiflam roz le rahe hain.\nDoctor: Viral hai.",
     say: "Dolo 650 teen baar 3 din",

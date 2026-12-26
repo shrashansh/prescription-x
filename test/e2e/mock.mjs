@@ -12,9 +12,9 @@ const VISITS = [
     advice: [L("Warm fluids", "garam paani peete rahiye", "doctor")], follow_up: [L("After 3 days", "Teen din baad dikhana", "doctor")],
     medicines: [M({ name: "Telma", quote: "Telma 40", status: "current", strength: "40 mg", strength_quote: "Telma 40", frequency: "1-0-0", frequency_quote: "roz subah ek" }), M({ name: "Combiflam", quote: "Combiflam le leti hoon", status: "current", timing: null })],
     not_placed: [L("Knee pain", "ghutne ke dard ke liye")] }],
-  [/peshab mein jalan ho rahi/, { ...empty(), allergy_status: "stated", allergies: [L("Bactrim (rash)", "Bactrim li thi toh poore sharir pe rash")],
-    complaints: [L("Burning urine × 2 days", "Do din se peshab mein jalan"), L("No fever", "bukhar nahi hai")], tests: [L("Urine routine and culture", "Urine routine aur culture kara lijiye", "doctor")],
-    medicines: [M({ name: "Drotin", quote: "Drotin 80", strength: "40 mg", strength_quote: "nahi, 40 de do", frequency: "BD", frequency_quote: "din mein do baar", duration: "3 days", duration_quote: "teen din", replaced: "80 mg" })] }],
+  [/kaan mein bahut dard/, { ...empty(), allergy_status: "stated", allergies: [L("Mox (rash)", "Mox li thi toh poore sharir pe rash")],
+    complaints: [L("Ear pain × 2 days", "Do din se kaan mein bahut dard"), L("No fever", "bukhar nahi hai")], exam: [L("Eardrum red", "kaan ka parda laal hai", "doctor")],
+    medicines: [M({ name: "Dolo", quote: "Dolo 500", strength: "650 mg", strength_quote: "nahi, 650 de do", frequency: "BD", frequency_quote: "din mein do baar", duration: "3 days", duration_quote: "teen din", replaced: "500 mg" })] }],
 ];
 VISITS.push([/Ghar pe naapi thi|inka weight 78/, { ...empty(), history: [L("Tingling in legs at night", "Pair mein jhunjhuni rehti hai raat ko"), L("Type 2 diabetes", "Glycomet 500 le rahe hain")], advice: [],
   tests: [L("HbA1c", "HbA1c aur creatinine", "doctor"), L("Creatinine", "creatinine karwa lo", "doctor")], follow_up: [L("After 1 month", "Ek mahine baad aana", "doctor")],
@@ -32,7 +32,7 @@ const PAPERS = [
 const LINES = [
   [/Viral fever, gala laal/, { ...empty(), diagnosis: [L("Viral fever", "Viral fever", "doctor")], exam: [L("Throat congested", "gala laal", "doctor")],
     medicines: [M({ name: "Dolo", quote: "Dolo 650", strength: "650 mg", strength_quote: "Dolo 650", frequency: "TDS", frequency_quote: "teen baar", duration: "3 days", duration_quote: "3 din" }), M({ target_id: "med:combiflam", name: "Combiflam", quote: "Combiflam band", status: "stop" })], remove_ids: [], set_names: [] }],
-  [/UTI, Septran/, { ...empty(), diagnosis: [L("UTI", "UTI", "doctor")], medicines: [M({ name: "Septran", quote: "Septran BD 5 din", frequency: "BD", frequency_quote: "BD", duration: "5 days", duration_quote: "5 din" })], remove_ids: [], set_names: [] }],
+  [/Ear infection, Augmentin/, { ...empty(), diagnosis: [L("Ear infection", "Ear infection", "doctor")], medicines: [M({ name: "Augmentin", quote: "Augmentin 625 BD 5 din", strength: "625 mg", strength_quote: "Augmentin 625", frequency: "BD", frequency_quote: "BD", duration: "5 days", duration_quote: "5 din" })], remove_ids: [], set_names: [] }],
   [/viral wala set/, { ...empty(), diagnosis: [L("Viral fever", "viral", "doctor")], remove_ids: [], set_names: ["Viral"] }],
 ];
 http.createServer(async (req, res) => {
